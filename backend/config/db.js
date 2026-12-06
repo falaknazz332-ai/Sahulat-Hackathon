@@ -1,15 +1,24 @@
 const mongoose = require("mongoose");
 
-// Cached connection (same pattern as RollCall) so it works locally and on serverless.
-let cached = global._mongoose || (global._mongoose = { conn: null, promise: null });
+let cached = global._mongoose;
+if (!cached) cached = global._mongoose = { conn: null, promise: null };
 
 const connectDB = async () => {
   if (cached.conn) return cached.conn;
+
   if (!cached.promise) {
-    cached.promise = mongoose.connect(process.env.MONGO_URI);
+    cached.promise = mongoose
+      .connect(process.env.MONGO_URI, { bufferCommands: false })
+      .then((m) => m);
   }
-  cached.conn = await cached.promise;
-  console.log("MongoDB Connected Successfully");
+
+  try {
+    cached.conn = await cached.promise;
+  } catch (err) {
+    cached.promise = null; // allow retry on the next request
+    throw err;
+  }
+
   return cached.conn;
 };
 
