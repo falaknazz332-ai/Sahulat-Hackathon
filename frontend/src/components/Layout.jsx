@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { homeFor, useAuth } from "../context/AuthContext";
 import { useNotifications } from "../context/NotificationsContext";
 import NotificationBell from "./NotificationBell";
 import { money } from "../utils";
@@ -35,16 +35,23 @@ function Toast() {
 export default function Layout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const initials = user.name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
 
   return (
     <div className="min-h-screen">
-      <header className="no-print bg-pine text-white">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
-            <p className="font-display text-xl font-bold">
+      <header className="no-print border-b border-pine-soft/60 bg-pine text-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-7 gap-y-3">
+            <Link to={homeFor(user.role)} className="shrink-0 rounded font-display text-xl font-bold tracking-tight">
               Sahulat <span className="ml-1 text-base font-medium text-saffron">سہولت</span>
-            </p>
-            <nav className="flex gap-1">
+            </Link>
+            <nav aria-label="Main navigation" className="flex max-w-full gap-1 overflow-x-auto">
               {LINKS[user.role].map(([to, label]) => (
                 <NavLink
                   key={to}
@@ -59,22 +66,27 @@ export default function Layout() {
               ))}
             </nav>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             {user.role === "customer" && (
-              <span className="hidden text-sm text-white/80 sm:inline">{money(user.walletBalance)}</span>
+              <span className="hidden rounded-full border border-white/20 px-3 py-1 text-xs font-medium text-white/80 sm:inline">
+                {money(user.walletBalance)}
+              </span>
             )}
             <NotificationBell />
-            <span className="hidden text-sm sm:inline">{user.name}</span>
+            <span className="hidden max-w-36 truncate text-sm sm:inline">{user.name}</span>
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-white/15 text-xs font-bold" aria-label={user.name}>
+              {initials}
+            </span>
             <button
               onClick={() => { logout(); navigate("/login"); }}
-              className="rounded-md border border-white/30 px-3 py-1.5 text-sm hover:bg-white/10"
+              className="rounded-md border border-white/30 px-3 py-1.5 text-sm transition-colors hover:bg-white/10"
             >
               Log out
             </button>
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-8">
+      <main className="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
         <Outlet />
       </main>
       <Toast />
